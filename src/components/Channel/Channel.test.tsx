@@ -11,6 +11,7 @@ const renderChannel = (props: Partial<React.ComponentProps<typeof Channel>> = {}
         headerChannelWidth: jest.fn(),
         addComment: jest.fn(),
         updateComments: jest.fn(),
+        clearComments: jest.fn(),
     };
     const utils = renderWithProviders(
         <Channel

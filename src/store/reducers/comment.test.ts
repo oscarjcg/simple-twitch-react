@@ -34,6 +34,20 @@ describe('comment reducer', () => {
         expect(reducer(state, { type: types.ADD_COMMENT_FAIL, error: 'boom' })).toBe(state);
     });
 
+    it('CLEAR_COMMENTS_SUCCESS empties the comments and clears the error', () => {
+        const comments: Comment[] = [{ created_at: '1', author: 'a', comment: 'hi' }];
+        const state = reducer({ ...initial, comments, error: 'old' }, { type: types.CLEAR_COMMENTS_SUCCESS });
+        expect(state.comments).toEqual([]);
+        expect(state.error).toBeNull();
+    });
+
+    it('CLEAR_COMMENTS_FAIL stores the error and keeps the comments', () => {
+        const comments: Comment[] = [{ created_at: '1', author: 'a', comment: 'hi' }];
+        const state = reducer({ ...initial, comments }, { type: types.CLEAR_COMMENTS_FAIL, error: 'boom' });
+        expect(state.error).toBe('boom');
+        expect(state.comments).toBe(comments);
+    });
+
     it('UPDATE_COMMENTS_SUCCESS stores the update flag', () => {
         expect(reducer(initial, { type: types.UPDATE_COMMENTS_SUCCESS, updateComments: true }).updateComments).toBe(true);
     });

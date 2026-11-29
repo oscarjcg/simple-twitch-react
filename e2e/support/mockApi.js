@@ -5,7 +5,7 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 const CORS = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': '*',
-    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS',
 };
 
 const json = (route, body, status = 200) =>
@@ -15,6 +15,8 @@ const lastSegment = (url) => decodeURIComponent(new URL(url).pathname.split('/')
 
 async function mockApi(page) {
     const posts = [];
+    const deletes = [];
+    const cleared = new Set();
 
     await page.route((url) => !LOCAL_HOSTS.includes(url.hostname), (route) => route.abort());
 
@@ -41,8 +43,19 @@ async function mockApi(page) {
         return json(route, category ? data.channels.filter((c) => c.categoryId === category.id) : []);
     });
 
-    await page.route('**/api/comment/ByChannelName/*', (route) =>
-        json(route, data.comments[lastSegment(route.request().url())] || []));
+    await page.route('**/api/comment/ByChannelName/*', (route) => {
+        const name = lastSegment(route.request().url());
+        return json(route, cleared.has(name) ? [] : data.comments[name] || []);
+    });
+
+    await page.route('**/api/comment/ChannelComments/*', (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+        deletes.push(route.request());
+        const channel = data.channels.find((c) => String(c.id) === lastSegment(route.request().url()));
+        const deleted = channel && !cleared.has(channel.name) ? (data.comments[channel.name] || []).length : 0;
+        if (channel) cleared.add(channel.name);
+        return json(route, { deleted });
+    });
 
     await page.route('**/api/comment', (route) => {
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
@@ -59,7 +72,7 @@ async function mockApi(page) {
         });
     });
 
-    return { posts };
+    return { posts, deletes };
 }
 
 const failRoute = (page, pattern, status = 500) =>

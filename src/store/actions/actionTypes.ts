@@ -21,6 +21,9 @@ export const ADD_COMMENT_FAIL = 'ADD_COMMENT_FAIL' as const;
 
 export const UPDATE_COMMENTS_SUCCESS = 'UPDATE_COMMENTS_SUCCESS' as const;
 
+export const CLEAR_COMMENTS_SUCCESS = 'CLEAR_COMMENTS_SUCCESS' as const;
+export const CLEAR_COMMENTS_FAIL = 'CLEAR_COMMENTS_FAIL' as const;
+
 export const FETCH_CHANNEL_SUCCESS = 'FETCH_CHANNEL_SUCCESS' as const;
 export const FETCH_CHANNEL_FAIL = 'FETCH_CHANNEL_FAIL' as const;
 

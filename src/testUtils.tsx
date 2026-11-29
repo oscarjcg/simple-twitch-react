@@ -15,6 +15,7 @@ import type { Category, Channel, Comment } from './types';
 interface MockApi {
     get: jest.Mock;
     post: jest.Mock;
+    delete: jest.Mock;
 }
 const categoryApi = realCategoryApi as unknown as MockApi;
 const channelApi = realChannelApi as unknown as MockApi;
@@ -95,6 +96,12 @@ export function mockPost(result: unknown = {}) {
     const impl = () => result instanceof Error ? Promise.reject(result) : Promise.resolve({ data: result });
     categoryApi.post.mockImplementation(impl);
     channelApi.post.mockImplementation(impl);
+}
+
+export function mockDelete(result: unknown = {}) {
+    const impl = () => result instanceof Error ? Promise.reject(result) : Promise.resolve({ data: result });
+    categoryApi.delete.mockImplementation(impl);
+    channelApi.delete.mockImplementation(impl);
 }
 
 export { categoryApi, channelApi };

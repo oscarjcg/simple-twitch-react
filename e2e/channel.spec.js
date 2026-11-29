@@ -29,6 +29,37 @@ test.describe('channel page', () => {
         expect(api.posts).toHaveLength(1);
     });
 
+    test('clears all chat comments after confirming', async ({ page, api }) => {
+        await page.goto('/steve');
+        const main = page.locator('main');
+        await expect(main.getByText('first!')).toBeVisible();
+
+        page.once('dialog', (dialog) => dialog.accept());
+        const request = page.waitForRequest((req) => req.method() === 'DELETE');
+        await main.getByRole('button', { name: 'Clear chat' }).click();
+
+        expect((await request).url()).toMatch(/\/api\/comment\/ChannelComments\/1$/);
+        await expect(main.getByText('first!')).toHaveCount(0);
+        await expect(main.getByText('nice build')).toHaveCount(0);
+        expect(api.deletes).toHaveLength(1);
+
+        await page.reload();
+        await expect(main.getByText('CHAT')).toBeVisible();
+        await expect(main.getByText('first!')).toHaveCount(0);
+    });
+
+    test('keeps the chat when the confirmation is dismissed', async ({ page, api }) => {
+        await page.goto('/steve');
+        const main = page.locator('main');
+        await expect(main.getByText('first!')).toBeVisible();
+
+        page.once('dialog', (dialog) => dialog.dismiss());
+        await main.getByRole('button', { name: 'Clear chat' }).click();
+
+        await expect(main.getByText('first!')).toBeVisible();
+        expect(api.deletes).toHaveLength(0);
+    });
+
     test('3D model channels show the model viewer', async ({ page }) => {
         await page.goto('/alex');
 

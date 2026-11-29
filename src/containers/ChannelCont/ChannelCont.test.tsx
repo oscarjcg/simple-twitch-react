@@ -2,7 +2,7 @@ import React from 'react';
 import { act, screen, waitFor } from '@testing-library/react';
 
 import ChannelCont from './ChannelCont';
-import { renderWithProviders, mockGet, mockPost, httpError, pressEnter, categoryApi, aChannel, aComment, mockIo } from '../../testUtils';
+import { renderWithProviders, mockGet, mockPost, mockDelete, httpError, pressEnter, categoryApi, aChannel, aComment, mockIo } from '../../testUtils';
 
 const renderChannelPage = () =>
     renderWithProviders(<ChannelCont />, { route: '/steve', path: '/:channel' });
@@ -64,6 +64,33 @@ describe('ChannelCont', () => {
         act(() => mockIo.lastSocket().serverEmit('newMessage', {}));
 
         expect(await screen.findByText('second')).toBeInTheDocument();
+    });
+
+    it('clears all channel comments after confirming', async () => {
+        mockDelete({ deleted: 1 });
+        const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
+        const { user } = renderChannelPage();
+        await screen.findByText('first!');
+
+        await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(categoryApi.delete).toHaveBeenCalledWith('/api/comment/ChannelComments/7');
+        await waitFor(() => expect(screen.queryByText('first!')).not.toBeInTheDocument());
+        confirm.mockRestore();
+    });
+
+    it('does not clear the comments when the confirmation is cancelled', async () => {
+        mockDelete({ deleted: 1 });
+        const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+        const { user } = renderChannelPage();
+        await screen.findByText('first!');
+
+        await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+
+        expect(categoryApi.delete).not.toHaveBeenCalled();
+        expect(screen.getByText('first!')).toBeInTheDocument();
+        confirm.mockRestore();
     });
 
     it('shows an error when the channel does not exist', async () => {

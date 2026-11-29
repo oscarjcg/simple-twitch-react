@@ -1,6 +1,6 @@
 import { createAppStore, AppStore } from '../index';
 import * as actions from './index';
-import { mockGet, mockPost, httpError, flushPromises, categoryApi, aComment } from '../../testUtils';
+import { mockGet, mockPost, mockDelete, httpError, flushPromises, categoryApi, aComment } from '../../testUtils';
 
 describe('comment actions', () => {
     let store: AppStore;
@@ -66,6 +66,33 @@ describe('comment actions', () => {
         await flushPromises();
 
         expect(store.getState().comment.error).toBeNull();
+    });
+
+    it('clearComments deletes the channel comments and empties the list', async () => {
+        mockGet({ '/api/comment/ByChannelName/steve': [aComment()] });
+        store.dispatch(actions.fetchCommentsByName('steve'));
+        await flushPromises();
+        mockDelete({ deleted: 1 });
+
+        store.dispatch(actions.clearComments(7));
+        await flushPromises();
+
+        expect(categoryApi.delete).toHaveBeenCalledWith('/api/comment/ChannelComments/7');
+        expect(store.getState().comment.comments).toEqual([]);
+        expect(store.getState().comment.error).toBeNull();
+    });
+
+    it('clearComments keeps the comments and stores the error on failure', async () => {
+        mockGet({ '/api/comment/ByChannelName/steve': [aComment()] });
+        store.dispatch(actions.fetchCommentsByName('steve'));
+        await flushPromises();
+        mockDelete(httpError(500));
+
+        store.dispatch(actions.clearComments(7));
+        await flushPromises();
+
+        expect(store.getState().comment.comments).toHaveLength(1);
+        expect(store.getState().comment.error).toBeTruthy();
     });
 
     it('updateComments stores the update flag', () => {

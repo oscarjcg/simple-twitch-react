@@ -20,7 +20,7 @@ describe('Chat', () => {
     ];
 
     it('renders the title and every comment in order', () => {
-        renderWithRouter(<Chat comments={comments} addComment={() => {}} />);
+        renderWithRouter(<Chat comments={comments} addComment={() => {}} clearComments={() => {}} />);
 
         expect(screen.getByText('CHAT')).toBeInTheDocument();
         const texts = screen.getAllByText(/first|second/).map(el => el.textContent);
@@ -28,23 +28,32 @@ describe('Chat', () => {
     });
 
     it('renders without comments', () => {
-        renderWithRouter(<Chat comments={null} addComment={() => {}} />);
+        renderWithRouter(<Chat comments={null} addComment={() => {}} clearComments={() => {}} />);
         expect(screen.getByPlaceholderText('Send a message')).toBeInTheDocument();
     });
 
     it('scrolls the comment list to the bottom', () => {
         const scrollTo = jest.spyOn(Element.prototype, 'scrollTo').mockImplementation(() => {});
-        renderWithRouter(<Chat comments={comments} addComment={() => {}} />);
+        renderWithRouter(<Chat comments={comments} addComment={() => {}} clearComments={() => {}} />);
         expect(scrollTo).toHaveBeenCalled();
     });
 
     it('passes key presses in the input to addComment', () => {
         const addComment = jest.fn();
-        renderWithRouter(<Chat comments={[]} addComment={addComment} />);
+        renderWithRouter(<Chat comments={[]} addComment={addComment} clearComments={() => {}} />);
 
         fireEvent.keyDown(screen.getByPlaceholderText('Send a message'), { key: 'Enter', keyCode: 13 });
 
         expect(addComment).toHaveBeenCalledTimes(1);
         expect(addComment.mock.calls[0][0].keyCode).toBe(13);
+    });
+
+    it('calls clearComments when the clear button is clicked', () => {
+        const clearComments = jest.fn();
+        renderWithRouter(<Chat comments={comments} addComment={() => {}} clearComments={clearComments} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear chat' }));
+
+        expect(clearComments).toHaveBeenCalledTimes(1);
     });
 });

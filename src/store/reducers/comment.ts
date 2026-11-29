@@ -48,7 +48,20 @@ const updateCommentsSucess = (state: CommentState, action: CommentAction) => {
     });
 };
 
-const reducer = (state: CommentState = initialState, unknownAction: UnknownAction): CommentState => {
+const clearCommentsSuccess = (state: CommentState, action: CommentAction) => {
+    return updateObject(state, {
+        comments: [],
+        error: null
+    });
+};
+
+const clearCommentsFail = (state: CommentState, action: CommentAction) => {
+    return updateObject(state, {
+        error: action.error
+    });
+};
+
+const reducer =(state: CommentState = initialState, unknownAction: UnknownAction): CommentState => {
     const action = unknownAction as CommentAction;
     switch(action.type) {
         case actionTypes.FETCH_COMMENTS_SUCCESS:
@@ -59,6 +72,10 @@ const reducer = (state: CommentState = initialState, unknownAction: UnknownActio
             return addCommentSuccess(state, action);
         case actionTypes.UPDATE_COMMENTS_SUCCESS:
             return updateCommentsSucess(state, action);
+        case actionTypes.CLEAR_COMMENTS_SUCCESS:
+            return clearCommentsSuccess(state, action);
+        case actionTypes.CLEAR_COMMENTS_FAIL:
+            return clearCommentsFail(state, action);
         default:
             return state;
     }

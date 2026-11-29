@@ -24,5 +24,6 @@ export {
     fetchComments,
     fetchCommentsByName,
     addComment,
+    clearComments,
     updateComments
 } from './comment';

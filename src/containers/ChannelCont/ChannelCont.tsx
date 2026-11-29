@@ -28,6 +28,7 @@ const mapDispatchToProps = (dispatch: AppDispatch) => {
         onLoadChannel: (channelName: string) => dispatch(actions.fetchByNameChannel(channelName)),
         onLoadComments: (channelName: string) => dispatch(actions.fetchCommentsByName(channelName)),
         onAddComment: (channelId: number, comment: string, author: string) => dispatch(actions.addComment(channelId, comment, author)),
+        onClearComments: (channelId: number) => dispatch(actions.clearComments(channelId)),
         onUpdateHeaderChannelWidth: (width: number) => dispatch(actions.updateHeaderChannelWidth(width)),
         onUpdatedComments: (update: boolean | null) => dispatch(actions.updateComments(update)) // Remove this
     };
@@ -67,6 +68,12 @@ class ChannelCont extends Component<ChannelContProps> {
         }
     }
 
+    clearCommentsHandler = () => {
+        if (this.props.channel && window.confirm('Delete all comments in this channel?')) {
+            this.props.onClearComments(this.props.channel.id);
+        }
+    }
+
     updateCommentsHandler = () => {
         this.props.onLoadComments(this.props.match.params.channel);
     }
@@ -97,6 +104,7 @@ class ChannelCont extends Component<ChannelContProps> {
                         headerChannelWidth={this.headerChannelWidthHandler}
                         comments={this.props.comments}
                         addComment={this.addCommentHandler}
+                        clearComments={this.clearCommentsHandler}
                         updateComments={this.updateCommentsHandler}></Channel>
                     : currentState}
 

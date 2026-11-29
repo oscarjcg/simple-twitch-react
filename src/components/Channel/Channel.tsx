@@ -22,6 +22,7 @@ interface ChannelProps {
     comments: Comment[] | null;
     addComment: React.KeyboardEventHandler<HTMLInputElement>;
     updateComments: () => void;
+    clearComments: () => void;
 }
 
 interface ChannelState {
@@ -124,7 +125,8 @@ class Channel extends Component<ChannelProps, ChannelState> {
 
                 <Chat
                     comments={this.props.comments}
-                    addComment={this.props.addComment}></Chat>
+                    addComment={this.props.addComment}
+                    clearComments={this.props.clearComments}></Chat>
 
             </div>
         );

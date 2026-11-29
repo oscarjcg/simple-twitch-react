@@ -99,6 +99,32 @@ export const addComment = (channelId: number, comment: string, author: string): 
     };
 };
 
+// Clear all comments of a channel
+export const clearCommentsSuccess = () => {
+    return {
+        type: actionsTypes.CLEAR_COMMENTS_SUCCESS
+    }
+};
+
+export const clearCommentsFail = (error: RequestError) => {
+    return {
+        type: actionsTypes.CLEAR_COMMENTS_FAIL,
+        error: error
+    }
+};
+
+export const clearComments = (channelId: number): AppThunk => {
+    return dispatch => {
+        axios.delete('/api/comment/ChannelComments/' + channelId)
+            .then(() => {
+                dispatch(clearCommentsSuccess());
+            })
+            .catch(err => {
+                dispatch(clearCommentsFail(err));
+            });
+    };
+};
+
 // Request update
 export const updateComments = (update: boolean | null): AppThunk => {
 
